@@ -1,4 +1,5 @@
 import { useState, type ComponentPropsWithoutRef } from 'react'
+import { photoPath } from '../routes'
 
 type SafeImageProps = ComponentPropsWithoutRef<'img'> & { src: string; alt: string }
 
@@ -9,14 +10,16 @@ export default function SafeImage(props: SafeImageProps) {
 function ResilientImage({ alt, className, src, loading = 'lazy', decoding = 'async', onError, onLoad, ...props }: SafeImageProps) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [useOriginal, setUseOriginal] = useState(false)
-  const optimized = src.startsWith('/images/') && src.endsWith('.jpg')
-    ? src.replace('/images/', '/images/optimized/').replace(/\.jpg$/, '.webp')
+  const photo = src.startsWith('/images/') ? src.slice('/images/'.length) : null
+  const original = photo ? photoPath(photo) : src
+  const optimized = photo?.endsWith('.jpg')
+    ? photoPath(`optimized/${photo.replace(/\.jpg$/, '.webp')}`)
     : undefined
 
   return (
     <img
       {...props}
-      src={!useOriginal && optimized ? optimized : src}
+      src={!useOriginal && optimized ? optimized : original}
       alt={alt}
       loading={loading}
       decoding={decoding}

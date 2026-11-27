@@ -9,7 +9,7 @@ import ResidenceCatalog from './components/ResidenceCatalog'
 import ResidenceFilm from './components/ResidenceFilm'
 import ResidenceGallery from './components/ResidenceGallery'
 import ResidenceDetails from './components/ResidenceDetails'
-import { courtyardPath } from './routes'
+import { courtyardPath, homePath } from './routes'
 import useEstateNavigation from './useEstateNavigation'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -47,7 +47,7 @@ export default function App() {
             <p className="footer-location">{residencePage ? 'Coastal Reserve' : 'Explore the rental collection'}</p>
           </div>
           <nav aria-label="Footer">
-            <a href={residencePage ? '/#residences' : '#residences'}>Residences</a>
+            <a href={residencePage ? `${homePath}#residences` : '#residences'}>Residences</a>
             <a href={residencePage ? '#walkthrough' : courtyardPath}>Walkthrough</a>
             {residencePage && <a href="#gallery">Gallery</a>}
             <a href={residencePage ? '#specs' : `${courtyardPath}#specs`}>Specs &amp; Rent</a>

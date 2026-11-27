@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-react'
-import { courtyardPath } from '../routes'
+import { courtyardPath, homePath } from '../routes'
 import SafeImage from './SafeImage'
 import './camera-scenes.css'
 
@@ -249,7 +249,7 @@ export function HouseApproach() {
             </div>
           </div>
         </div>
-        <a className="approach-back" href="/#residences"><ArrowLeft size={16} aria-hidden="true" /> All residences</a>
+        <a className="approach-back" href={`${homePath}#residences`}><ArrowLeft size={16} aria-hidden="true" /> All residences</a>
         <div className="approach-copy">
           <h1 id="house-title">The Courtyard<br />Residence</h1>
           <p>Coastal Reserve <span aria-hidden="true">·</span> 3 bedrooms <span aria-hidden="true">·</span> 340 m²</p>

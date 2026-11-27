@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
-import { courtyardPath } from '../routes'
+import { courtyardPath, homePath } from '../routes'
 
 export default function SiteHeader({ residencePage, section }: { residencePage: boolean; section: string }) {
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
   const navItems = [
-    { href: residencePage ? '/#residences' : '#residences', label: 'Residences', id: 'residences' },
+    { href: residencePage ? `${homePath}#residences` : '#residences', label: 'Residences', id: 'residences' },
     { href: residencePage ? '#walkthrough' : courtyardPath, label: 'Walkthrough', id: 'walkthrough' },
     { href: residencePage ? '#specs' : `${courtyardPath}#specs`, label: 'Specs & Rent', id: 'specs' },
   ]
@@ -18,7 +18,7 @@ export default function SiteHeader({ residencePage, section }: { residencePage: 
         menu.current?.focus()
       }
     }}>
-      <a className="wordmark" href={residencePage ? '/' : '#top'} aria-label="Aurelia Estates, home" onClick={() => setOpen(false)}>
+      <a className="wordmark" href={residencePage ? homePath : '#top'} aria-label="Aurelia Estates, home" onClick={() => setOpen(false)}>
         <span className="wordmark-seal" aria-hidden="true">A</span>
         <span className="wordmark-name" aria-hidden="true">Aurelia<span>Estates</span></span>
       </a>

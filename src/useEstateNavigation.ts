@@ -3,10 +3,11 @@ import { flushSync } from 'react-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { courtyardPath } from './routes'
+import { courtyardPath, homePath } from './routes'
 
-const pathFor = (url: URL) => url.pathname.replace(/\/$/, '') || '/'
-const isResidence = (url: URL) => pathFor(url) === courtyardPath
+const normalizePath = (pathname: string) => pathname.replace(/\/$/, '') || '/'
+const homeRoute = normalizePath(homePath)
+const isResidence = (url: URL) => normalizePath(url.pathname) === courtyardPath
 const entryState = 'aureliaNavigation'
 const closedCurtain = 'inset(100% 0% 0% 0%)'
 
@@ -186,8 +187,8 @@ export default function useEstateNavigation(curtainRef: RefObject<HTMLDivElement
       if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return
 
       const url = new URL(link.getAttribute('href') ?? link.href, entryUrl)
-      const path = pathFor(url)
-      if (url.origin !== window.location.origin || (path !== '/' && path !== courtyardPath)) return
+      const path = normalizePath(url.pathname)
+      if (url.origin !== window.location.origin || (path !== homeRoute && path !== courtyardPath)) return
 
       event.preventDefault()
       if (animation && isResidence(new URL(window.location.href)) !== isResidence(entryUrl)) return
