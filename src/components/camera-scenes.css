@@ -1,0 +1,255 @@
+.camera-scene {
+  position: relative;
+  height: 250svh;
+  color: #fffaf0;
+  background: #201d17;
+}
+.camera-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100svh;
+  box-sizing: border-box;
+  padding-top: var(--header-height);
+  place-items: center;
+  isolation: isolate;
+  overflow: clip;
+}
+.camera-view {
+  position: absolute;
+  inset: var(--header-height) 0 0;
+  z-index: -1;
+  overflow: clip;
+}
+.camera-plate {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.camera-plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.collection-day img { object-position: 50% 52%; }
+.collection-night img { object-position: 50% 59%; }
+.camera-view::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(0deg, rgb(20 17 13 / .77), transparent 31%),
+    radial-gradient(ellipse at 50% 47%, rgb(24 20 14 / .54), rgb(24 20 14 / .14) 79%);
+}
+.collection-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 10px var(--edge) 42px;
+  text-align: center;
+}
+.collection-copy h1 {
+  display: flex;
+  justify-content: center;
+  gap: .17em;
+  font-family: var(--serif);
+  font-size: clamp(72px, 11.8vw, 183px);
+  font-weight: 400;
+  letter-spacing: -.043em;
+  line-height: .8;
+  text-transform: uppercase;
+}
+.collection-heading-mask { display: block; overflow: hidden; padding: .069em .035em .1em .018em; }
+.collection-heading-line { display: block; }
+.collection-tagline {
+  margin: clamp(12px, 1.75vw, 26px) 0 0;
+  font-family: var(--serif);
+  font-size: clamp(29px, 3.15vw, 43px);
+  font-style: italic;
+  line-height: 1;
+}
+.collection-intro {
+  max-width: 43ch;
+  margin-block: 16px 24px;
+  font-size: clamp(16px, 1.28vw, 18px);
+  line-height: 1.56;
+  text-wrap: balance;
+}
+.camera-primary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 0 17px;
+  border: 1px solid var(--paper);
+  border-radius: 99px;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+  transition: color .2s, background-color .2s, border-color .2s, transform .22s var(--ease-out);
+}
+.camera-primary:hover { border-color: var(--ink); color: var(--paper); background: var(--ink); }
+.camera-primary:active { transform: scale(.97); }
+.camera-primary:focus-visible { outline-color: var(--paper); }
+.camera-footer {
+  position: absolute;
+  inset: auto var(--edge) 19px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.camera-featured, .camera-scroll-meter, .approach-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+}
+.camera-featured span { color: #f1e1c5; border-left: 1px solid rgb(255 250 240 / .55); padding-left: 10px; }
+.camera-featured:hover, .approach-back:hover { text-decoration: underline; text-underline-offset: .32em; }
+.camera-progress { display: inline-block; width: 44px; height: 1px; background: rgb(255 250 240 / .5); }
+.camera-progress span { display: block; height: 100%; background: var(--paper); transform: scaleX(0); transform-origin: left; }
+.camera-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: var(--edge);
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--serif);
+  font-size: clamp(30px, 4.5vw, 65px);
+  line-height: 1;
+}
+.camera-preloader-count { font-size: clamp(77px, 18vw, 250px); font-variant-numeric: tabular-nums; line-height: .8; }
+
+.house-approach { --approach-console-space: 100px; }
+.house-approach .camera-view::after { content: none; }
+.approach-exterior img {
+  object-position: 31% 54%;
+  transform-origin: 24% 63%;
+}
+.approach-exterior-shade {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  background: linear-gradient(0deg, rgb(19 16 12 / .72), transparent 55%);
+  pointer-events: none;
+}
+.approach-interior { visibility: hidden; background: #24211b; }
+.approach-room-fit {
+  position: absolute;
+  top: 50%;
+  inset-inline: 0;
+  width: 100%;
+  aspect-ratio: 1600 / 1123;
+  transform: translateY(-50%);
+}
+.approach-interior img {
+  object-fit: contain;
+}
+.approach-back {
+  position: absolute;
+  top: calc(var(--header-height) + 21px);
+  left: var(--edge);
+  padding: 0 13px;
+  border: 1px solid rgb(255 250 240 / .52);
+  border-radius: 99px;
+  color: var(--paper);
+  background: rgb(30 25 19 / .83);
+  font-size: 13px;
+  font-weight: 650;
+}
+.approach-copy {
+  position: absolute;
+  right: var(--edge);
+  bottom: clamp(98px, 16vh, 155px);
+  left: var(--edge);
+}
+.approach-copy h1 {
+  font-family: var(--serif);
+  font-size: clamp(61px, 8.8vw, 128px);
+  font-weight: 500;
+  letter-spacing: -.045em;
+  line-height: .8;
+}
+.approach-copy p {
+  margin-top: 21px;
+  font-size: clamp(13px, 1.38vw, 17px);
+  font-weight: 600;
+}
+.approach-copy p span { margin: 0 .28em; }
+.house-approach .camera-footer {
+  border-top: 1px solid rgb(255 250 240 / .3);
+  padding-top: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .house-approach + .residence-film {
+    margin-block-start: -100svh;
+    background: transparent;
+  }
+  .house-approach + .residence-film:not([data-camera-joined]) {
+    pointer-events: none;
+  }
+  .house-approach + .residence-film:not([data-camera-joined]) .film-stage {
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0);
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .collection-copy h1 { font-size: clamp(62px, 17.1vw, 112px); flex-direction: column; gap: 0; }
+  .collection-day img { object-position: 51% 51%; }
+  .collection-night img { object-position: 57% 55%; }
+  .collection-copy { padding-inline: 15px; }
+  .camera-footer { inset-block-end: 11px; }
+  .camera-featured { gap: 5px; }
+  .camera-featured span { display: none; }
+  .camera-progress { width: 22px; }
+  .approach-exterior img { object-position: 21% 50%; transform-origin: 42% 62%; }
+  .approach-copy { bottom: 109px; }
+  .approach-copy h1 { font-size: clamp(55px, 13vw, 98px); }
+}
+
+@media (max-width: 390px) {
+  .collection-intro { width: min(100%, 30ch); }
+  .camera-scroll-meter { gap: 6px; }
+  .camera-progress { width: 15px; }
+  .approach-copy h1 { font-size: clamp(44px, 14.05vw, 55px); }
+}
+
+@media (max-width: 650px) {
+  .house-approach { --approach-console-space: 112px; }
+}
+
+@media (max-height: 535px) and (orientation: landscape) {
+  .house-approach { --approach-console-space: 57px; }
+  .collection-copy h1 { flex-direction: row; gap: .12em; font-size: min(10.5vw, 17.5svh); }
+  .collection-copy { padding-bottom: 45px; }
+  .collection-tagline { margin-top: 5px; font-size: 25px; }
+  .collection-intro { margin-block: 7px 11px; font-size: 14px; }
+  .camera-primary { min-height: 44px; }
+  .approach-copy { bottom: 77px; }
+  .approach-copy h1 { font-size: min(9vw, 16svh); }
+  .approach-copy p { margin-top: 10px; }
+  .camera-footer { inset-block-end: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camera-scene { height: auto; }
+  .camera-stage { position: relative; }
+  .camera-scroll-meter, .approach-instruction, .camera-preloader { display: none; }
+  .camera-footer { justify-content: end; }
+  .camera-primary, .camera-primary:active { transition: none; transform: none; }
+}
