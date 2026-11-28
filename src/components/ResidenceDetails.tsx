@@ -112,6 +112,21 @@ function RentalApplication() {
   const [saved, setSaved] = useState(readApplication);
   const [fields, setFields] = useState(() => saved ?? emptyApplication);
   const [status, setStatus] = useState(saved ? 'A saved application is loaded.' : '');
+  const baseline = saved ?? emptyApplication;
+  const hasUnsavedChanges = (Object.keys(fields) as (keyof Application)[])
+    .some((field) => fields[field] !== baseline[field]);
+
+  useLayoutEffect(() => {
+    if (!hasUnsavedChanges) return;
+
+    function warnBeforeLeaving(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+  }, [hasUnsavedChanges]);
 
   const today = dateValue(new Date());
   const earliestDeparture = new Date((fields.arrival || today) + 'T12:00:00');
