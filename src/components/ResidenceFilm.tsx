@@ -9,6 +9,16 @@ import './residence-film.css'
 
 type SelectedDetail = { photo: FilmPhoto; detail: FilmDetail }
 type DetailView = 'list' | SelectedDetail
+type FilmSwipe = {
+  identifier: number
+  x: number
+  y: number
+  travel: number
+  origin: number
+  anchor: number
+  startedAt: number
+  captured: boolean
+}
 const lastFrame = filmFrames.length - 1
 const format = (value: number) => Number(value.toFixed(4))
 const smooth = (value: number) => value * value * (3 - 2 * value)
@@ -66,6 +76,11 @@ export default function ResidenceFilm() {
       let crossing: gsap.core.Tween | undefined
       let position = current.current
       let scrollPosition = position
+      let seek: number | undefined
+      let swipe: FilmSwipe | undefined
+      let swipeTarget: number | undefined
+      let swipeFinish: gsap.core.Tween | undefined
+      let lastWheelAt = -Infinity
       const distance = () => Math.max(1, root.offsetHeight - screen.offsetHeight)
       const sectionTop = () => root.getBoundingClientRect().top + window.scrollY
 
@@ -181,7 +196,7 @@ export default function ResidenceFilm() {
       function paintPosition(at: number) {
         const base = Math.floor(at)
         const next = Math.min(base + 1, lastFrame)
-        const travel = gsap.utils.clamp(0, 1, (at - base - 0.08) / 0.84)
+        const travel = gsap.utils.clamp(0, 1, (at - base - 0.12) / 0.76)
         const hold = reduced ? Math.round(at) : travel === 0 || base === next ? base : travel === 1 ? next : null
         if (hold === null) {
           if (!prepared.has(base) || !prepared.has(next)) return false
@@ -193,29 +208,130 @@ export default function ResidenceFilm() {
         return true
       }
 
+      function trackScroll(progress: number) {
+        const next = progress * lastFrame
+        if (!swipe?.captured && !swipeFinish && !crossing && destination.current === null
+          && performance.now() - lastWheelAt > 220 && Math.abs(next - scrollPosition) > 1.85) {
+          // A restored history position or an intentional seek must resume there.
+          // Wheel and local touch input travel through each intervening frame instead.
+          seek = Math.round(next)
+        }
+        scrollPosition = next
+      }
+
       const trigger = ScrollTrigger.create({
         trigger: root,
         start: 'top top',
         end: () => `+=${distance()}`,
-        onUpdate: ({ progress }) => { scrollPosition = progress * lastFrame },
-        onRefresh: ({ progress }) => { scrollPosition = progress * lastFrame },
+        onUpdate: ({ progress }) => trackScroll(progress),
+        onRefresh: ({ progress }) => trackScroll(progress),
       })
       scrollPosition = gsap.utils.clamp(0, lastFrame, (window.scrollY - sectionTop()) * lastFrame / distance())
 
-      function jumpTo(index: number) {
-        const top = sectionTop() + distance() * index / lastFrame
+      function scrollToPosition(at: number) {
+        const top = trigger.start + (trigger.end - trigger.start) * at / lastFrame
         window.scrollTo({ top, behavior: 'instant' })
         trigger.update()
-        scrollPosition = index
+        scrollPosition = at
+      }
+
+      function stopSwipeFinish() {
+        swipeFinish?.kill()
+        swipeFinish = undefined
+        swipeTarget = undefined
+      }
+
+      function handleWheel(event: WheelEvent) {
+        if (event.ctrlKey) return
+        lastWheelAt = performance.now()
+        seek = undefined
+        stopSwipeFinish()
+      }
+
+      function handleTouchStart(event: TouchEvent) {
+        if (event.touches.length !== 1) {
+          swipe = undefined
+          return
+        }
+        if (event.target instanceof Element && event.target.closest('select, input, textarea, [contenteditable]')) return
+        if (window.scrollY < trigger.start - 2 || window.scrollY > trigger.end + 2 || destination.current !== null) return
+        const point = event.touches[0]
+        swipe = {
+          identifier: point.identifier,
+          x: point.clientX,
+          y: point.clientY,
+          travel: 0,
+          origin: scrollPosition,
+          anchor: swipeTarget ?? Math.round(scrollPosition),
+          startedAt: event.timeStamp,
+          captured: false,
+        }
+      }
+
+      function handleTouchMove(event: TouchEvent) {
+        if (!swipe) return
+        if (event.touches.length !== 1 || !event.cancelable) {
+          swipe = undefined
+          return
+        }
+        const point = event.touches[0]
+        if (point.identifier !== swipe.identifier) return
+        const travel = swipe.y - point.clientY
+        if (!swipe.captured) {
+          const horizontal = Math.abs(point.clientX - swipe.x)
+          if (Math.max(Math.abs(travel), horizontal) < 8) return
+          const leavesFilm = (travel < 0 && swipe.origin < 0.014)
+            || (travel > 0 && swipe.origin > lastFrame - 0.014)
+          if (horizontal > Math.abs(travel) || leavesFilm) {
+            swipe = undefined
+            return
+          }
+          stopSwipeFinish()
+          seek = undefined
+          swipe.captured = true
+        }
+        event.preventDefault()
+        swipe.travel = travel
+        const interval = (trigger.end - trigger.start) / lastFrame
+        const pulled = (travel / Math.max(1, interval)) * 0.92
+        const at = gsap.utils.clamp(
+          Math.max(0, swipe.anchor - 1),
+          Math.min(lastFrame, swipe.anchor + 1),
+          swipe.origin + pulled,
+        )
+        scrollToPosition(at)
+      }
+
+      function handleTouchEnd(event: TouchEvent) {
+        const finished = swipe
+        swipe = undefined
+        if (!finished?.captured) return
+        const travel = Math.abs(finished.travel)
+        const quick = travel / Math.max(1, event.timeStamp - finished.startedAt) > 0.48
+        const advance = event.type !== 'touchcancel' && travel >= (quick ? 34 : 65)
+        const desired = finished.anchor + (advance ? Math.sign(finished.travel) : 0)
+        const target = gsap.utils.clamp(0, lastFrame, desired)
+        const released = { frame: scrollPosition }
+        swipeTarget = target
+        swipeFinish = gsap.to(released, {
+          frame: target,
+          duration: 0.42 + Math.min(0.35, Math.abs(target - scrollPosition) * 0.35),
+          ease: 'sine.out',
+          onUpdate: () => scrollToPosition(released.frame),
+          onComplete: () => {
+            swipeFinish = undefined
+            swipeTarget = undefined
+          },
+        })
       }
 
       function cross(from: number, to: number, chapterChange: boolean) {
         const shutter = { travel: 0 }
-        if (chapterChange) jumpTo(to)
+        if (chapterChange) scrollToPosition(to)
         paintCurtain(from, to, 0)
         crossing = gsap.to(shutter, {
           travel: 1,
-          duration: chapterChange ? 1.1 : 0.84,
+          duration: chapterChange ? 1.16 : 0.92,
           ease: 'none',
           onUpdate: () => paintCurtain(from, to, shutter.travel),
           onComplete: () => {
@@ -230,7 +346,7 @@ export default function ResidenceFilm() {
       function tick(_time: number, elapsed: number) {
         if (!alive || crossing) return
         const chapterTarget = destination.current
-        const goal = chapterTarget ?? scrollPosition
+        const goal = chapterTarget ?? seek ?? scrollPosition
         const nearest = Math.round(position)
         const anticipated = Math.round(goal)
         prepare(Math.floor(goal))
@@ -239,8 +355,9 @@ export default function ResidenceFilm() {
 
         if (reduced) {
           if (!prepared.has(anticipated)) return
+          seek = undefined
           if (chapterTarget !== null) {
-            jumpTo(anticipated)
+            scrollToPosition(anticipated)
             destination.current = null
           }
           position = anticipated
@@ -248,14 +365,13 @@ export default function ResidenceFilm() {
           return
         }
 
-        const far = Math.abs(goal - position) > 1.65
-        const goingFar = chapterTarget !== null || far
+        const goingFar = chapterTarget !== null || seek !== undefined
         const target = goingFar ? nearest : goal
         const difference = target - position
         if (Math.abs(difference) > 0.001) {
           // Lenis owns normal easing. Limit only the largest interval jumps so a fast
           // wheel or touch input cannot leap across most of a reveal in one paint.
-          const limit = 2.05 * Math.min(elapsed, 32) / 1000
+          const limit = 1.76 * Math.min(elapsed, 32) / 1000
           const moved = position + gsap.utils.clamp(-limit, limit, difference)
           const base = Math.floor(moved)
           prepare(base)
@@ -265,8 +381,9 @@ export default function ResidenceFilm() {
         }
 
         if (!goingFar || !prepared.has(anticipated)) return
+        seek = undefined
         if (nearest === anticipated) {
-          if (chapterTarget !== null) jumpTo(anticipated)
+          if (chapterTarget !== null) scrollToPosition(anticipated)
           destination.current = null
           return
         }
@@ -275,6 +392,9 @@ export default function ResidenceFilm() {
 
       selectFrame.current = (requested) => {
         const to = gsap.utils.clamp(0, lastFrame, requested)
+        swipe = undefined
+        seek = undefined
+        stopSwipeFinish()
         destination.current = to
         prepare(to)
       }
@@ -283,9 +403,22 @@ export default function ResidenceFilm() {
       prepare(position)
       prepare(Math.min(position + 1, lastFrame))
       gsap.ticker.add(tick)
+      if (!reduced) {
+        screen.addEventListener('wheel', handleWheel, { passive: true })
+        screen.addEventListener('touchstart', handleTouchStart, { passive: true })
+        screen.addEventListener('touchmove', handleTouchMove, { passive: false })
+        screen.addEventListener('touchend', handleTouchEnd, { passive: true })
+        screen.addEventListener('touchcancel', handleTouchEnd, { passive: true })
+      }
       return () => {
         alive = false
         gsap.ticker.remove(tick)
+        screen.removeEventListener('wheel', handleWheel)
+        screen.removeEventListener('touchstart', handleTouchStart)
+        screen.removeEventListener('touchmove', handleTouchMove)
+        screen.removeEventListener('touchend', handleTouchEnd)
+        screen.removeEventListener('touchcancel', handleTouchEnd)
+        stopSwipeFinish()
         crossing?.kill()
         spring?.kill()
         destination.current = null
@@ -427,7 +560,7 @@ export default function ResidenceFilm() {
               <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" />
             </button>
             {frameIndex === lastFrame ? (
-              <a className="film-arrow" href="#specs" aria-label="See residence specifications"><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></a>
+              <a className="film-arrow" href="#stay" aria-label="Continue to The stay"><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></a>
             ) : (
               <button className="film-arrow" type="button" aria-label="Next frame" onClick={() => moveBy(1)}>
                 <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />

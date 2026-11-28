@@ -57,19 +57,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .skip-link:focus { transform: none; }
 
-.route-curtain {
-  position: fixed;
-  z-index: 80;
-  inset: 0;
+body:has(.brand-intro[data-active]) .estate-cursor {
   visibility: hidden;
-  clip-path: inset(100% 0% 0% 0%);
-  background: var(--paper);
-  pointer-events: none;
-  touch-action: none;
-}
-.route-curtain[data-active] {
-  visibility: visible;
-  pointer-events: auto;
 }
 
 .site-header {
@@ -176,7 +165,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .menu-toggle { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-curtain { display: none; }
   .header-navigation a span, .header-navigation a span::after, .header-cta { transition: none; }
   .header-navigation a:active span, .header-cta:active { transform: none; }
 }

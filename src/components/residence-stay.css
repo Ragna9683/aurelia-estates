@@ -1,0 +1,100 @@
+.residence-stay {
+  padding: clamp(4.6rem, 9vw, 9.25rem) var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.residence-stay-inner {
+  max-width: 96rem;
+  margin-inline: auto;
+}
+
+.residence-stay-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(1rem, 4vw, 3.5rem);
+  margin-bottom: clamp(1.75rem, 3.6vw, 3.5rem);
+}
+
+.residence-stay-heading h2 {
+  margin: 0;
+  font: 400 clamp(3rem, 6.35vw, 6rem) / .9 var(--serif);
+  letter-spacing: -.038em;
+  text-wrap: balance;
+}
+
+.residence-stay-heading p {
+  max-width: 27ch;
+  margin: 0 0 .2rem;
+  font: 500 clamp(1rem, 1.35vw, 1.125rem) / 1.6 var(--sans);
+}
+
+.residence-stay-photo {
+  overflow: hidden;
+  background: var(--stone);
+}
+
+.residence-stay-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.residence-stay-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.6rem, 4vw, 4.5rem);
+  margin-top: clamp(1.9rem, 4.2vw, 4rem);
+}
+
+.residence-stay-notes h3 {
+  margin: 0 0 .55rem;
+  font: 500 clamp(1.55rem, 2.75vw, 2.5rem) / 1.06 var(--serif);
+  letter-spacing: -.018em;
+}
+
+.residence-stay-notes p {
+  max-width: 33ch;
+  margin: 0;
+  color: var(--muted);
+  font: 500 1rem / 1.6 var(--sans);
+}
+
+.residence-stay-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .55rem;
+  margin-top: clamp(1.25rem, 2.4vw, 2.35rem);
+  color: var(--ink);
+  font: 650 .875rem / 1.4 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: .32em;
+}
+
+.residence-stay-link svg { transition: translate .22s var(--ease-out); }
+.residence-stay-link:is(:focus-visible, :hover) svg { translate: 2px 2px; }
+
+@media (max-width: 700px) {
+  .residence-stay-heading {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .residence-stay-heading h2 {
+    max-width: 13ch;
+    font-size: clamp(2.85rem, 10vw, 4.5rem);
+    text-wrap: initial;
+  }
+
+  .residence-stay-heading p { max-width: 34ch; }
+
+  .residence-stay-photo { margin-inline: calc(var(--edge) * -1); }
+
+  .residence-stay-notes { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .residence-stay-link svg { transition: none; }
+}

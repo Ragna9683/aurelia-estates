@@ -3,11 +3,12 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import { CollectionHero, HouseApproach } from './components/CameraScenes'
+import BrandIntro from './components/BrandIntro'
 import EstateCursor from './components/EstateCursor'
 import SiteHeader from './components/SiteHeader'
 import ResidenceCatalog from './components/ResidenceCatalog'
 import ResidenceFilm from './components/ResidenceFilm'
-import ResidenceGallery from './components/ResidenceGallery'
+import ResidenceStay from './components/ResidenceStay'
 import ResidenceDetails from './components/ResidenceDetails'
 import { courtyardPath, homePath } from './routes'
 import useEstateNavigation from './useEstateNavigation'
@@ -16,25 +17,25 @@ gsap.registerPlugin(ScrollTrigger)
 
 export default function App() {
   const curtain = useRef<HTMLDivElement>(null)
-  const { residencePage, section, firstLoad } = useEstateNavigation(curtain)
+  const { residencePage, section } = useEstateNavigation(curtain)
 
   return (
     <>
       <a className="skip-link" href="#content">Skip to content</a>
       <EstateCursor />
-      <div ref={curtain} className="route-curtain" aria-hidden="true" />
+      <BrandIntro ref={curtain} />
       <SiteHeader residencePage={residencePage} section={section} />
       <main id="content">
         {residencePage ? (
           <>
             <HouseApproach />
             <ResidenceFilm />
-            <ResidenceGallery />
+            <ResidenceStay />
             <ResidenceDetails />
           </>
         ) : (
           <>
-            <CollectionHero animateIntro={firstLoad} />
+            <CollectionHero />
             <ResidenceCatalog />
           </>
         )}
@@ -49,7 +50,7 @@ export default function App() {
           <nav aria-label="Footer">
             <a href={residencePage ? `${homePath}#residences` : '#residences'}>Residences</a>
             <a href={residencePage ? '#walkthrough' : courtyardPath}>Walkthrough</a>
-            {residencePage && <a href="#gallery">Gallery</a>}
+            {residencePage && <a href="#stay">The stay</a>}
             <a href={residencePage ? '#specs' : `${courtyardPath}#specs`}>Specs &amp; Rent</a>
           </nav>
           <a className="footer-cta" href={residencePage ? '#apply' : '#residences'}>

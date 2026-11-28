@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react'
+import { useLayoutEffect, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -10,11 +10,14 @@ const homeRoute = normalizePath(homePath)
 const isResidence = (url: URL) => normalizePath(url.pathname) === courtyardPath
 const entryState = 'aureliaNavigation'
 const closedCurtain = 'inset(100% 0% 0% 0%)'
+const openCurtain = 'inset(0% 0% 0% 0%)'
+const drawTime = 0.68
 
 type Navigation = { url: URL; popKey?: string; keyboard?: boolean }
 
 function sectionFor(url: URL) {
-  return document.getElementById(url.hash.slice(1) || 'top')
+  const section = url.hash.slice(1) || 'top'
+  return document.getElementById(section === 'gallery' ? 'stay' : section)
 }
 
 function sectionTop(section: HTMLElement | null) {
@@ -24,9 +27,9 @@ function sectionTop(section: HTMLElement | null) {
 }
 
 export default function useEstateNavigation(curtainRef: RefObject<HTMLDivElement | null>) {
-  const [location, setLocation] = useState(() => ({ url: new URL(window.location.href), firstLoad: true }))
+  const [location, setLocation] = useState(() => new URL(window.location.href))
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const layer = curtainRef.current
     if (!layer) return
     const curtain: HTMLDivElement = layer
@@ -96,14 +99,14 @@ export default function useEstateNavigation(curtainRef: RefObject<HTMLDivElement
       entryUrl = next.url
 
       if (changedPage) {
-        flushSync(() => setLocation({ url: next.url, firstLoad: false }))
+        flushSync(() => setLocation(next.url))
         document.title = isResidence(next.url)
           ? 'The Courtyard Residence — Aurelia Estates'
           : 'Aurelia Estates — Architectural Rentals'
         lenis?.resize()
         ScrollTrigger.refresh()
       } else {
-        setLocation((current) => ({ ...current, url: next.url }))
+        setLocation(next.url)
       }
 
       const section = sectionFor(next.url)
@@ -118,25 +121,11 @@ export default function useEstateNavigation(curtainRef: RefObject<HTMLDivElement
       }
     }
 
-    function navigate(next: Navigation) {
-      if (animation) {
-        pending = next
-        return
-      }
-
-      const changedPage = isResidence(next.url) !== isResidence(entryUrl)
-      const target = next.popKey ? positions.get(next.popKey) : undefined
-      const distance = Math.abs((target ?? sectionTop(sectionFor(next.url))) - window.scrollY)
-      const coveredJump = changedPage || distance > window.innerHeight * 4
-      if (reduced.matches || !coveredJump) {
-        commit(next, reduced.matches)
-        return
-      }
-
-      positionAt(window.scrollY, true)
+    function playBrandCurtain(next?: Navigation) {
+      if (next) positionAt(window.scrollY, true)
       curtain.dataset.active = 'true'
-      let openingImage: HTMLImageElement | null = null
-      animation = gsap.timeline({
+      let openingImage: HTMLImageElement | undefined
+      const transition = gsap.timeline({
         onComplete: () => {
           delete curtain.dataset.active
           animation = undefined
@@ -147,23 +136,31 @@ export default function useEstateNavigation(curtainRef: RefObject<HTMLDivElement
           }
         },
       })
-        .fromTo(curtain, { clipPath: closedCurtain }, {
-          clipPath: 'inset(0% 0% 0% 0%)', duration: 0.28, ease: 'sine.inOut',
-        })
+      animation = transition
+      if (next) {
+        transition.fromTo(curtain, { clipPath: closedCurtain }, {
+          clipPath: openCurtain, duration: 0.24, ease: 'sine.inOut',
+        }, 0)
+      } else {
+        gsap.set(curtain, { clipPath: openCurtain })
+      }
+
+      transition
         .call(() => {
-          const destination = pending ?? next
-          pending = undefined
-          commit(destination, true)
-          if (!destination.url.hash || destination.url.hash === '#top') {
-            openingImage = sectionFor(destination.url)?.querySelector('img[fetchpriority="high"]') ?? null
+          if (next) {
+            const destination = pending ?? next
+            pending = undefined
+            commit(destination, true)
           }
-        })
-        .addPause('+=0.04', () => {
+          const section = sectionFor(entryUrl)
+          openingImage = section?.querySelector<HTMLImageElement>('img[fetchpriority="high"]') ?? undefined
+        }, [], next ? 0.24 : 0)
+        .addPause(drawTime, () => {
           let resumed = false
           const reveal = () => {
             if (resumed) return
             resumed = true
-            if (active) requestAnimationFrame(() => { if (active) animation?.resume() })
+            if (active) requestAnimationFrame(() => { if (active) transition.resume() })
           }
           if (!openingImage || (openingImage.complete && openingImage.naturalWidth)) {
             reveal()
@@ -176,8 +173,26 @@ export default function useEstateNavigation(curtainRef: RefObject<HTMLDivElement
           })
         })
         .to(curtain, {
-          clipPath: 'inset(0% 0% 100% 0%)', duration: 0.42, ease: 'power2.inOut',
+          clipPath: 'inset(0% 0% 100% 0%)', duration: 0.32, ease: 'power2.inOut',
         })
+    }
+
+    function navigate(next: Navigation) {
+      if (animation) {
+        pending = next
+        return
+      }
+
+      const changedPage = isResidence(next.url) !== isResidence(entryUrl)
+      const restored = next.popKey ? positions.get(next.popKey) : undefined
+      const distance = Math.abs((restored ?? sectionTop(sectionFor(next.url))) - window.scrollY)
+      const nearbyHistory = Boolean(next.popKey) && !changedPage && distance <= window.innerHeight * 4
+      if (reduced.matches || nearbyHistory || next.url.hash === '#content') {
+        commit(next, reduced.matches || next.url.hash === '#content')
+        return
+      }
+
+      playBrandCurtain(next)
     }
 
     function handleLink(event: MouseEvent) {
@@ -208,11 +223,12 @@ export default function useEstateNavigation(curtainRef: RefObject<HTMLDivElement
     window.addEventListener('popstate', handleBack)
     curtain.addEventListener('wheel', blockWheel, { passive: false })
     storePosition()
+    if (!reduced.matches) playBrandCurtain()
 
     void document.fonts.ready.then(() => {
       if (!active) return
       ScrollTrigger.refresh()
-      if (!animation && entryKey === initialKey && initialUrl.hash) positionAt(sectionTop(sectionFor(initialUrl)), true)
+      if (entryKey === initialKey && initialUrl.hash) positionAt(sectionTop(sectionFor(initialUrl)), true)
     })
 
     return () => {
@@ -228,5 +244,5 @@ export default function useEstateNavigation(curtainRef: RefObject<HTMLDivElement
     }
   }, [curtainRef])
 
-  return { residencePage: isResidence(location.url), section: location.url.hash.slice(1), firstLoad: location.firstLoad }
+  return { residencePage: isResidence(location), section: location.hash.slice(1) }
 }

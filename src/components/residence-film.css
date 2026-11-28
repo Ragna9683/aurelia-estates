@@ -1,6 +1,6 @@
 .residence-film {
   --film-matte: #24211b;
-  --film-step: clamp(415px, 76svh, 790px);
+  --film-step: clamp(445px, 83svh, 870px);
   position: relative;
   height: calc(100svh + var(--film-step) * var(--frame-count));
   color: var(--paper);
@@ -221,7 +221,7 @@
 }
 
 @media (max-width: 650px) {
-  .residence-film { --film-step: clamp(385px, 64svh, 655px); }
+  .residence-film { --film-step: clamp(420px, 73svh, 740px); }
   .film-console {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 3px 12px;

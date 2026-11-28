@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-react'
@@ -24,13 +24,10 @@ function doorwayShape(progress: number) {
   return `polygon(${point(left, top + angle)}, ${point(right, top)}, ${point(right, bottom)}, ${point(left, bottom - angle)})`
 }
 
-export function CollectionHero({ animateIntro }: { animateIntro: boolean }) {
+export function CollectionHero() {
   const root = useRef<HTMLElement>(null)
   const progressLine = useRef<HTMLSpanElement>(null)
   const viewLabel = useRef<HTMLSpanElement>(null)
-  const [loading, setLoading] = useState(() => (
-    animateIntro && window.scrollY < 8 && !window.location.hash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ))
 
   useLayoutEffect(() => {
     if (!root.current) return
@@ -75,23 +72,14 @@ export function CollectionHero({ animateIntro }: { animateIntro: boolean }) {
         }, 0.06)
         .set('.collection-copy', { visibility: 'hidden' }, 0.43)
 
-      if (animateIntro && window.scrollY < 8 && !window.location.hash) {
-        const overlay = scene.querySelector('.camera-preloader')
-        const countText = scene.querySelector('.camera-preloader-count')
-        const intro = gsap.timeline({ onComplete: () => setLoading(false) })
-        if (overlay && countText) {
-          const count = { value: 0 }
-          intro.to(count, {
-            value: 100, duration: 0.43, ease: 'power2.inOut',
-            onUpdate: () => { countText.textContent = Math.round(count.value).toString().padStart(2, '0') },
-          }).to(overlay, { yPercent: -100, duration: 0.49, ease: 'power3.inOut' })
-        }
-        intro.from('.collection-heading-line', { yPercent: 105, duration: 1.05, stagger: 0.075, ease: 'power4.out' }, overlay ? 0.58 : 0)
+      if (window.scrollY < 8 && !window.location.hash) {
+        gsap.from('.collection-heading-line', {
+          yPercent: 105, duration: 0.8, delay: 0.62, stagger: 0.06, ease: 'power4.out',
+        })
       }
     })
-    motion.add('(prefers-reduced-motion: reduce)', () => setLoading(false))
     return () => motion.revert()
-  }, [animateIntro])
+  }, [])
 
   return (
     <section className="camera-scene collection-hero" id="top" ref={root} aria-labelledby="collection-hero-title">
@@ -121,12 +109,6 @@ export function CollectionHero({ animateIntro }: { animateIntro: boolean }) {
           </a>
         </div>
       </div>
-      {loading && (
-        <div className="camera-preloader" aria-hidden="true">
-          <span>Aurelia Estates</span>
-          <span className="camera-preloader-count">00</span>
-        </div>
-      )}
     </section>
   )
 }

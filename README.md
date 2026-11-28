@@ -21,7 +21,7 @@ GitHub Actions builds and publishes the site on pushes to `main`. To preview tha
 
 Select the Courtyard Residence from the collection to open its own page. Scroll through the entrance and interior film or use the arrow controls and chapter selector. Use **←** and **→** to step through frames with the keyboard. The **+** controls open notes about an interior detail. The details button opens a list of the same notes. Press **D** and click a photograph to log its percentage coordinates for editing in `src/data/filmDetails.ts`.
 
-The brochure gallery uses scroll-linked framing and has a full-frame lightbox. The homepage and entrance sequences and the gallery respect the operating system’s reduced-motion setting.
+After the tour, **A slower kind of stay** presents three moments around the courtyard, pool and terrace. The brand drawing plays on entry and during section navigation. The introduction and scroll animations respect the operating system’s reduced-motion setting.
 
 The rental application saves locally in the browser. Aurelia Estates is a concept listing, and the rates and submission destination have yet to be supplied.
 

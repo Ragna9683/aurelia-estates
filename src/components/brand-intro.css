@@ -1,0 +1,101 @@
+.route-curtain.brand-intro {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--ink);
+  visibility: hidden;
+  clip-path: inset(100% 0 0 0);
+  pointer-events: none;
+  touch-action: none;
+}
+
+.route-curtain.brand-intro[data-active] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.brand-intro__signature {
+  display: grid;
+  justify-items: center;
+  gap: clamp(16px, 2.6vw, 24px);
+}
+
+.brand-intro__seal {
+  display: block;
+  width: clamp(56px, 6.25vw, 74px);
+}
+
+.brand-intro__line {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.brand-intro__perimeter {
+  stroke: var(--bronze);
+  stroke-width: .85;
+}
+
+.brand-intro__downstroke {
+  stroke-width: 1.7;
+}
+
+.brand-intro__wordmark {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-family: var(--serif);
+  font-size: clamp(40px, 6vw, 58px);
+  font-weight: 600;
+  letter-spacing: .035em;
+  line-height: .9;
+  clip-path: inset(0 0 100% 0);
+}
+
+.brand-intro__wordmark span {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .285em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.brand-intro[data-active] .brand-intro__perimeter {
+  animation: brand-trace .55s cubic-bezier(.3, .2, .42, 1) both;
+}
+
+.brand-intro[data-active] .brand-intro__stem {
+  animation: brand-trace .29s .14s ease-out both;
+}
+
+.brand-intro[data-active] .brand-intro__downstroke {
+  animation: brand-trace .28s .24s ease-out both;
+}
+
+.brand-intro[data-active] .brand-intro__detail {
+  animation: brand-trace .18s .37s ease-out both;
+}
+
+.brand-intro[data-active] .brand-intro__wordmark {
+  animation: brand-wordmark .31s .33s var(--ease-out) both;
+}
+
+@keyframes brand-trace {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes brand-wordmark {
+  from { transform: translateY(5px); }
+  to { clip-path: inset(0); transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-curtain.brand-intro { display: none; }
+}

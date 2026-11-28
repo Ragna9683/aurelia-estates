@@ -116,22 +116,6 @@
 .camera-featured:hover, .approach-back:hover { text-decoration: underline; text-underline-offset: .32em; }
 .camera-progress { display: inline-block; width: 44px; height: 1px; background: rgb(255 250 240 / .5); }
 .camera-progress span { display: block; height: 100%; background: var(--paper); transform: scaleX(0); transform-origin: left; }
-.camera-preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  padding: var(--edge);
-  color: var(--ink);
-  background: var(--paper);
-  font-family: var(--serif);
-  font-size: clamp(30px, 4.5vw, 65px);
-  line-height: 1;
-}
-.camera-preloader-count { font-size: clamp(77px, 18vw, 250px); font-variant-numeric: tabular-nums; line-height: .8; }
-
 .house-approach { --approach-console-space: 100px; }
 .house-approach .camera-view::after { content: none; }
 .approach-exterior img {
@@ -249,7 +233,7 @@
 @media (prefers-reduced-motion: reduce) {
   .camera-scene { height: auto; }
   .camera-stage { position: relative; }
-  .camera-scroll-meter, .approach-instruction, .camera-preloader { display: none; }
+  .camera-scroll-meter, .approach-instruction { display: none; }
   .camera-footer { justify-content: end; }
   .camera-primary, .camera-primary:active { transition: none; transform: none; }
 }
